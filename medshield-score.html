@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MedShield Score™</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#1565C0;--blue-dark:#0D47A1;--blue-light:#1976D2;
+  --green:#00A86B;--cyan:#00C2FF;--bg:#F0F4F8;
+  --text:#0A1628;--text-secondary:#4A5568;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+body{font-family:'DM Sans',sans-serif;background:#CBD5E1;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;}
+
+/* ═══ PHONE SHELL ═══ */
+.phone-shell{width:393px;height:852px;background:var(--bg);position:relative;overflow:hidden;
+  box-shadow:0 40px 120px rgba(0,0,0,0.35),0 0 0 1px rgba(0,0,0,0.1);
+  border-radius:54px;margin:32px auto;display:flex;flex-direction:column;}
+
+/* ═══ STATUS BAR ═══ */
+.status-bar{height:50px;display:flex;align-items:center;justify-content:space-between;padding:14px 28px 0;flex-shrink:0;}
+.status-bar .time{font-family:'Space Mono',monospace;font-size:15px;color:white;font-weight:700;}
+.status-bar .icons{display:flex;gap:6px;align-items:center;color:white;font-size:12px;}
+.status-bar.dark{background:var(--blue-dark);}
+.status-bar.transparent{background:transparent;position:absolute;top:0;left:0;right:0;z-index:10;}
+
+/* ════════════════════════════════
+   LOGIN PAGE
+════════════════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes floatBubble{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes rotateSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:0.5;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+
+#loginPage{
+  position:absolute;inset:0;z-index:200;border-radius:54px;overflow:hidden;
+  background:linear-gradient(160deg,#061235 0%,#0D2B6B 35%,#1565C0 70%,#0A4D35 100%);
+  display:flex;flex-direction:column;
+}
+#loginPage.hidden{display:none;}
+
+/* Animated background bubbles */
+.login-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.bubble{position:absolute;border-radius:50%;opacity:0.06;}
+.b1{width:280px;height:280px;background:#00C2FF;top:-80px;right:-80px;animation:floatBubble 6s ease-in-out infinite;}
+.b2{width:180px;height:180px;background:#00A86B;bottom:100px;left:-60px;animation:floatBubble 8s ease-in-out infinite 1s;}
+.b3{width:120px;height:120px;background:#FFD600;top:280px;right:-30px;animation:floatBubble 7s ease-in-out infinite 2s;}
+.b4{width:60px;height:60px;background:white;bottom:220px;right:60px;animation:pulse 4s ease-in-out infinite;}
+
+/* Rotating ring decoration */
+.ring-deco{position:absolute;width:320px;height:320px;border-radius:50%;
+  border:1px solid rgba(0,194,255,0.12);top:50%;left:50%;transform:translate(-50%,-50%);animation:rotateSlow 20s linear infinite;}
+.ring-deco2{position:absolute;width:220px;height:220px;border-radius:50%;
+  border:1px solid rgba(0,168,107,0.15);top:50%;left:50%;transform:translate(-50%,-50%);animation:rotateSlow 14s linear infinite reverse;}
+
+.login-scroll{flex:1;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;}
+.login-scroll::-webkit-scrollbar{display:none;}
+
+/* Top section: logo */
+.login-top{padding:70px 32px 24px;display:flex;flex-direction:column;align-items:center;position:relative;z-index:2;}
+
+.login-shield{animation:fadeUp 0.6s ease both;}
+.login-logo-text{margin-top:14px;text-align:center;animation:fadeUp 0.6s ease 0.1s both;}
+.login-logo-text h1{font-size:28px;font-weight:800;color:white;letter-spacing:-0.5px;line-height:1.1;}
+.login-logo-text h1 span{color:#00C853;}
+.login-logo-text p{font-size:11px;color:rgba(255,255,255,0.55);letter-spacing:2px;text-transform:uppercase;margin-top:5px;}
+
+/* Role selector */
+.role-section{padding:0 24px;position:relative;z-index:2;animation:fadeUp 0.6s ease 0.2s both;}
+.role-label{font-size:12px;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;}
+.role-card{background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.12);border-radius:18px;
+  padding:14px 12px;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.role-card:hover,.role-card.selected{background:rgba(255,255,255,0.15);border-color:rgba(0,194,255,0.6);}
+.role-card.selected{border-color:#00C2FF;box-shadow:0 0 0 1px #00C2FF,0 4px 20px rgba(0,194,255,0.2);}
+.role-icon{font-size:26px;}
+.role-name{font-size:12px;font-weight:700;color:white;text-align:center;}
+.role-desc{font-size:10px;color:rgba(255,255,255,0.5);text-align:center;line-height:1.3;}
+
+/* Login form card */
+.login-form-wrap{margin:16px 24px 0;position:relative;z-index:2;animation:fadeUp 0.6s ease 0.3s both;}
+.login-form-card{background:rgba(255,255,255,0.06);backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.12);border-radius:26px;padding:22px;}
+
+.form-group{margin-bottom:14px;}
+.form-label{font-size:11px;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:0.8px;
+  text-transform:uppercase;margin-bottom:7px;display:block;}
+.form-input-wrap{position:relative;}
+.form-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;opacity:0.6;}
+.form-input{width:100%;background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.12);
+  border-radius:14px;padding:13px 14px 13px 42px;font-size:14px;color:white;font-family:'DM Sans',sans-serif;
+  outline:none;transition:all 0.2s;}
+.form-input::placeholder{color:rgba(255,255,255,0.35);}
+.form-input:focus{border-color:#00C2FF;background:rgba(255,255,255,0.12);box-shadow:0 0 0 3px rgba(0,194,255,0.15);}
+.form-input-wrap .eye-btn{position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:rgba(255,255,255,0.4);cursor:pointer;font-size:16px;}
+
+.forgot-link{text-align:right;margin-top:-8px;margin-bottom:14px;}
+.forgot-link a{font-size:12px;color:#00C2FF;text-decoration:none;font-weight:600;}
+
+.login-btn{width:100%;padding:15px;border-radius:16px;border:none;cursor:pointer;font-size:15px;
+  font-weight:700;font-family:'DM Sans',sans-serif;letter-spacing:0.3px;
+  background:linear-gradient(135deg,#00C2FF,#00A86B);color:white;
+  box-shadow:0 8px 24px rgba(0,194,255,0.3);transition:all 0.2s;position:relative;overflow:hidden;}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(0,194,255,0.4);}
+.login-btn:active{transform:translateY(0);}
+.login-btn.loading::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);animation:shimmer 1s infinite;}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+.divider{display:flex;align-items:center;gap:12px;margin:16px 0;}
+.divider span{height:1px;flex:1;background:rgba(255,255,255,0.1);}
+.divider p{font-size:11px;color:rgba(255,255,255,0.35);white-space:nowrap;}
+
+.biometric-btn{width:100%;padding:13px;border-radius:16px;border:1.5px solid rgba(255,255,255,0.15);
+  background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.7);font-size:14px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.biometric-btn:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.25);}
+
+.login-footer{text-align:center;padding:16px 24px 32px;position:relative;z-index:2;animation:fadeUp 0.6s ease 0.4s both;}
+.login-footer p{font-size:12px;color:rgba(255,255,255,0.4);}
+.login-footer a{color:#00C2FF;text-decoration:none;font-weight:600;}
+
+/* Error / success */
+.form-error{background:rgba(213,0,0,0.15);border:1px solid rgba(213,0,0,0.4);border-radius:12px;
+  padding:10px 14px;font-size:12px;color:#FF6B6B;margin-bottom:12px;display:none;}
+.form-error.show{display:block;}
+
+/* ════════════════════════════════
+   MAIN APP
+════════════════════════════════ */
+#mainApp{display:none;flex-direction:column;flex:1;}
+#mainApp.active{display:flex;}
+
+/* HEADER */
+.app-header{background:linear-gradient(160deg,var(--blue-dark) 0%,var(--blue) 60%,#1976D2 100%);
+  padding:14px 20px 18px;position:relative;overflow:hidden;flex-shrink:0;}
+.app-header::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(0,194,255,0.07);}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.logo-area{display:flex;align-items:center;gap:10px;}
+.header-actions{display:flex;gap:8px;}
+.icon-btn{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,0.12);
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;}
+.patient-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;}
+.patient-tabs::-webkit-scrollbar{display:none;}
+.patient-tab{flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;border:1px solid rgba(255,255,255,0.2);
+  color:rgba(255,255,255,0.6);background:transparent;font-family:'DM Sans',sans-serif;}
+.patient-tab.active{background:white;color:var(--blue);border-color:white;}
+
+/* SCREENS */
+.screen{display:none;flex:1;overflow-y:auto;scrollbar-width:none;}
+.screen::-webkit-scrollbar{display:none;}
+.screen.active{display:block;}
+.screen-inner{padding:16px 16px 90px;}
+
+/* BOTTOM NAV */
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;height:76px;background:white;
+  border-top:1px solid #E8EDF2;display:flex;align-items:center;justify-content:space-around;
+  padding:0 8px 12px;border-radius:0 0 54px 54px;z-index:10;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
+  padding:8px 14px;border-radius:14px;transition:all 0.2s;}
+.nav-item.active{background:#EBF4FF;}
+.nav-item .nav-icon{font-size:20px;}
+.nav-item .nav-lbl{font-size:10px;font-weight:600;color:var(--text-secondary);}
+.nav-item.active .nav-lbl{color:var(--blue);}
+
+/* SHARED */
+.section-title{font-size:12px;font-weight:700;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;margin-top:4px;}
+.score-card{background:white;border-radius:26px;padding:20px;margin-bottom:14px;box-shadow:0 4px 24px rgba(21,101,192,0.08);position:relative;overflow:hidden;}
+.score-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--sc,#00C853);border-radius:26px 26px 0 0;}
+.score-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.patient-info h2{font-size:18px;font-weight:700;color:var(--text);}
+.patient-info p{font-size:12px;color:var(--text-secondary);margin-top:2px;}
+.risk-badge{padding:5px 11px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;background:var(--sc-bg,#E8F5E9);color:var(--sc,#00C853);white-space:nowrap;}
+.score-circle-wrap{display:flex;flex-direction:column;align-items:center;margin:2px 0 14px;}
+.stats-row{display:flex;gap:10px;}
+.stat-chip{flex:1;background:var(--bg);border-radius:14px;padding:10px;text-align:center;}
+.stat-chip .val{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--text);}
+.stat-chip .lbl{font-size:10px;color:var(--text-secondary);margin-top:2px;letter-spacing:0.5px;text-transform:uppercase;}
+.adh-track{height:8px;background:#F0F4F8;border-radius:99px;overflow:hidden;}
+.adh-fill{height:100%;border-radius:99px;}
+.med-card{background:white;border-radius:18px;padding:14px;margin-bottom:9px;box-shadow:0 2px 10px rgba(0,0,0,0.05);display:flex;align-items:center;gap:12px;}
+.med-icon{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.med-info{flex:1;min-width:0;}
+.med-name{font-size:14px;font-weight:600;color:var(--text);}
+.med-dose{font-size:11px;color:var(--text-secondary);margin-top:1px;}
+.med-flag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:8px;text-transform:uppercase;letter-spacing:0.5px;flex-shrink:0;}
+.flag-ok{background:#E8F5E9;color:#00C853;}.flag-warn{background:#FFF8E1;color:#F9A825;}
+.flag-danger{background:#FFF3E0;color:#FF6D00;}.flag-critical{background:#FFEBEE;color:#D50000;}
+.alert-card{border-radius:18px;padding:14px;margin-bottom:9px;display:flex;gap:12px;align-items:flex-start;}
+.alert-card.pharmacist{background:linear-gradient(135deg,#E3F2FD,#BBDEFB);border:1px solid #90CAF9;}
+.alert-card.interaction{background:linear-gradient(135deg,#FFF3E0,#FFE0B2);border:1px solid #FFCC80;}
+.alert-card.critical-alert{background:linear-gradient(135deg,#FFEBEE,#FFCDD2);border:1px solid #EF9A9A;}
+.alert-icon{font-size:20px;flex-shrink:0;margin-top:1px;}
+.alert-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.alert-body{font-size:11px;color:var(--text-secondary);line-height:1.4;}
+.risk-factor{display:flex;align-items:center;gap:10px;padding:11px;background:white;border-radius:14px;margin-bottom:7px;box-shadow:0 1px 6px rgba(0,0,0,0.04);}
+.rf-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.rf-text{font-size:12px;color:var(--text);}
+.screen-hero{border-radius:22px;padding:20px;margin-bottom:14px;color:white;}
+.screen-hero h2{font-size:18px;font-weight:700;margin-bottom:4px;}
+.screen-hero p{font-size:12px;opacity:0.75;}
+.hero-stats{display:flex;gap:10px;margin-top:12px;}
+.hero-stat{background:rgba(255,255,255,0.15);border-radius:12px;padding:8px 14px;text-align:center;flex:1;}
+.hero-stat .hv{font-size:20px;font-weight:700;}.hero-stat .hl{font-size:10px;opacity:0.8;}
+.med-full-card{background:white;border-radius:20px;padding:16px;margin-bottom:10px;box-shadow:0 2px 12px rgba(0,0,0,0.05);}
+.med-full-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.med-full-icon{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.med-full-name{font-size:15px;font-weight:700;color:var(--text);}
+.med-full-class{font-size:11px;color:var(--text-secondary);margin-top:2px;}
+.detail-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.detail-chip{background:var(--bg);border-radius:10px;padding:7px 10px;font-size:11px;color:var(--text-secondary);}
+.detail-chip strong{color:var(--text);display:block;font-size:12px;}
+.int-tag{display:inline-flex;align-items:center;gap:4px;background:#FFF3E0;border:1px solid #FFB74D;border-radius:10px;padding:4px 10px;font-size:11px;color:#E65100;margin:2px;font-weight:600;}
+.safe-tag{display:inline-flex;align-items:center;gap:4px;background:#E8F5E9;border-radius:10px;padding:4px 10px;font-size:11px;color:#00C853;font-weight:600;}
+.chart-card{background:white;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,0.05);}
+.chart-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:14px;}
+.trend-stat-row{display:flex;gap:10px;margin-bottom:12px;}
+.trend-stat{flex:1;background:white;border-radius:16px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+.ts-val{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;}
+.ts-lbl{font-size:10px;color:var(--text-secondary);margin-top:3px;text-transform:uppercase;letter-spacing:0.5px;}
+.ts-chg{font-size:11px;font-weight:600;margin-top:2px;}
+.bar-row{display:flex;align-items:flex-end;gap:5px;height:110px;padding-bottom:22px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;}
+.bar-body{width:100%;border-radius:5px 5px 0 0;min-height:4px;}
+.bar-lbl{font-size:9px;color:var(--text-secondary);font-weight:600;margin-top:2px;}
+.bar-val{font-size:9px;font-weight:700;}
+.sh-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #F0F4F8;}
+.sh-row:last-child{border-bottom:none;}
+.sh-date{font-size:12px;color:var(--text-secondary);}
+.sh-val{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;}
+.sh-chg{font-size:11px;font-weight:600;}
+.profile-header{border-radius:22px;padding:20px;margin-bottom:14px;color:white;display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#5C35C5,#7B52D4);}
+.profile-avatar{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;border:2px solid rgba(255,255,255,0.4);}
+.p-name{font-size:19px;font-weight:700;}.p-id{font-size:12px;opacity:0.7;margin-top:2px;}
+.p-badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.p-badge{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);border-radius:10px;padding:4px 10px;font-size:10px;font-weight:600;}
+.info-card{background:white;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,0.05);}
+.info-title{font-size:12px;font-weight:700;color:var(--text-secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #F0F4F8;}
+.info-row:last-child{border-bottom:none;}
+.info-lbl{font-size:13px;color:var(--text-secondary);}
+.info-val{font-size:13px;font-weight:600;color:var(--text);text-align:right;}
+.cond-tag{display:inline-block;background:#EEF2FF;color:#4338CA;border-radius:10px;padding:4px 10px;font-size:11px;font-weight:600;margin:3px 3px 0 0;}
+.allergy-tag{display:inline-block;background:#FEF2F2;color:#DC2626;border-radius:10px;padding:4px 10px;font-size:11px;font-weight:600;margin:3px 3px 0 0;}
+.doctor-card{background:white;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,0.05);display:flex;align-items:center;gap:14px;}
+.doctor-avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#1565C0,#00A86B);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.doctor-name{font-size:14px;font-weight:700;color:var(--text);}
+.doctor-spec{font-size:11px;color:var(--text-secondary);margin-top:2px;}
+.contact-btn{margin-left:auto;background:#EBF4FF;border:none;border-radius:12px;padding:8px 14px;font-size:12px;font-weight:600;color:var(--blue);cursor:pointer;}
+
+/* Logged-in user chip in header */
+.user-chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);border-radius:20px;padding:4px 10px 4px 4px;}
+.user-chip-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#00C2FF,#00A86B);display:flex;align-items:center;justify-content:center;font-size:13px;}
+.user-chip-name{font-size:11px;font-weight:600;color:white;}
+
+@keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:slideUp 0.35s ease both;}
+</style>
+</head>
+<body>
+<div class="phone-shell">
+
+  <!-- ════════════════════════════════
+       LOGIN PAGE
+  ════════════════════════════════ -->
+  <div id="loginPage">
+    <!-- Animated BG -->
+    <div class="login-bg">
+      <div class="bubble b1"></div>
+      <div class="bubble b2"></div>
+      <div class="bubble b3"></div>
+      <div class="bubble b4"></div>
+      <div class="ring-deco"></div>
+      <div class="ring-deco2"></div>
+    </div>
+
+    <!-- Status bar transparent -->
+    <div class="status-bar transparent">
+      <span class="time">9:41</span>
+      <div class="icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+    </div>
+
+    <div class="login-scroll">
+      <!-- Logo -->
+      <div class="login-top">
+        <div class="login-shield">
+          <svg viewBox="0 0 130 145" xmlns="http://www.w3.org/2000/svg" width="90" height="100">
+            <defs>
+              <linearGradient id="lsg1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#29B6F6"/><stop offset="45%" stop-color="#1565C0"/><stop offset="100%" stop-color="#00897B"/>
+              </linearGradient>
+              <linearGradient id="lsg2" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0D47A1"/><stop offset="100%" stop-color="#1565C0"/>
+              </linearGradient>
+              <linearGradient id="lrg1" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#00C853"/><stop offset="30%" stop-color="#C6E000"/>
+                <stop offset="55%" stop-color="#FFD600"/><stop offset="75%" stop-color="#FF6D00"/>
+                <stop offset="100%" stop-color="#D50000"/>
+              </linearGradient>
+            </defs>
+            <path d="M65 5 L15 24 L15 68 C15 102 38 128 65 140 C92 128 115 102 115 68 L115 24 Z" fill="url(#lsg1)"/>
+            <path d="M65 5 L15 24 L15 68 C15 102 38 128 65 140 Z" fill="url(#lsg2)" opacity="0.55"/>
+            <path d="M65 10 L20 27 L20 68 C20 99 41 123 65 135 C89 123 110 99 110 68 L110 27 Z" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+            <rect x="2" y="54" width="18" height="4" rx="2" fill="white" opacity="0.85"/>
+            <rect x="5" y="62" width="13" height="3.5" rx="1.75" fill="white" opacity="0.6"/>
+            <rect x="8" y="70" width="9" height="3" rx="1.5" fill="white" opacity="0.4"/>
+            <circle cx="67" cy="72" r="37" fill="white"/>
+            <circle cx="67" cy="72" r="37" fill="none" stroke="url(#lrg1)" stroke-width="10"/>
+            <circle cx="67" cy="72" r="30" fill="#0A1E5E"/>
+            <text x="67" y="68" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="20" font-weight="900" fill="white">78</text>
+            <rect x="63" y="72" width="8" height="20" rx="2.5" fill="white"/>
+            <rect x="57" y="78" width="20" height="8" rx="2.5" fill="white"/>
+          </svg>
+        </div>
+        <div class="login-logo-text">
+          <h1>MedShield <span>Score</span>™</h1>
+          <p>Predict · Prevent · Protect</p>
+        </div>
+      </div>
+
+      <!-- Role Selector -->
+      <div class="role-section">
+        <div class="role-label">I am a …</div>
+        <div class="role-grid">
+          <div class="role-card selected" onclick="selectRole(this,'physician')" id="role-physician">
+            <div class="role-icon">🩺</div>
+            <div class="role-name">Physician</div>
+            <div class="role-desc">Doctor / Specialist</div>
+          </div>
+          <div class="role-card" onclick="selectRole(this,'pharmacist')" id="role-pharmacist">
+            <div class="role-icon">💊</div>
+            <div class="role-name">Pharmacist</div>
+            <div class="role-desc">Clinical / Hospital</div>
+          </div>
+          <div class="role-card" onclick="selectRole(this,'nurse')" id="role-nurse">
+            <div class="role-icon">🏥</div>
+            <div class="role-name">Nurse</div>
+            <div class="role-desc">RN / Care Coordinator</div>
+          </div>
+          <div class="role-card" onclick="selectRole(this,'admin')" id="role-admin">
+            <div class="role-icon">📋</div>
+            <div class="role-name">Admin</div>
+            <div class="role-desc">Health Records / IT</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <div class="login-form-wrap">
+        <div class="login-form-card">
+
+          <div class="form-error" id="formError">⚠ Invalid credentials. Please try again.</div>
+
+          <div class="form-group">
+            <label class="form-label">Healthcare ID / Email</label>
+            <div class="form-input-wrap">
+              <span class="form-icon">👤</span>
+              <input class="form-input" id="emailInput" type="text" placeholder="doctor@hospital.com" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="form-input-wrap">
+              <span class="form-icon">🔒</span>
+              <input class="form-input" id="passInput" type="password" placeholder="Enter your password" />
+              <button class="eye-btn" onclick="togglePass()">👁</button>
+            </div>
+          </div>
+
+          <div class="forgot-link"><a href="#">Forgot password?</a></div>
+
+          <button class="login-btn" id="loginBtn" onclick="doLogin()">Sign In to MedShield</button>
+
+          <div class="divider"><span></span><p>or continue with</p><span></span></div>
+
+          <button class="biometric-btn" onclick="doLogin()">
+            <span>🔐</span> Face ID / Biometric Login
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="login-footer">
+        <p>Protected by end-to-end encryption<br>
+        <a href="#">Privacy Policy</a> · <a href="#">HIPAA Compliance</a> · <a href="#">Terms</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════
+       MAIN APP
+  ════════════════════════════════ -->
+  <div id="mainApp">
+    <!-- Status Bar -->
+    <div class="status-bar dark" style="flex-shrink:0">
+      <span class="time">9:41</span>
+      <div class="icons"><span>●●●</span><span>WiFi</span><span>🔋</span></div>
+    </div>
+
+    <!-- Header -->
+    <div class="app-header">
+      <div class="header-top">
+        <div class="logo-area">
+          <div style="width:52px;height:58px">
+            <svg viewBox="0 0 130 145" xmlns="http://www.w3.org/2000/svg" width="52" height="58">
+              <defs>
+                <linearGradient id="sg1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#29B6F6"/><stop offset="45%" stop-color="#1565C0"/><stop offset="100%" stop-color="#00897B"/>
+                </linearGradient>
+                <linearGradient id="sg2" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0D47A1"/><stop offset="100%" stop-color="#1565C0"/>
+                </linearGradient>
+                <linearGradient id="rg1" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#00C853"/><stop offset="30%" stop-color="#C6E000"/>
+                  <stop offset="55%" stop-color="#FFD600"/><stop offset="75%" stop-color="#FF6D00"/>
+                  <stop offset="100%" stop-color="#D50000"/>
+                </linearGradient>
+              </defs>
+              <path d="M65 5 L15 24 L15 68 C15 102 38 128 65 140 C92 128 115 102 115 68 L115 24 Z" fill="url(#sg1)"/>
+              <path d="M65 5 L15 24 L15 68 C15 102 38 128 65 140 Z" fill="url(#sg2)" opacity="0.55"/>
+              <path d="M65 10 L20 27 L20 68 C20 99 41 123 65 135 C89 123 110 99 110 68 L110 27 Z" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+              <rect x="2" y="54" width="18" height="4" rx="2" fill="white" opacity="0.85"/>
+              <rect x="5" y="62" width="13" height="3.5" rx="1.75" fill="white" opacity="0.6"/>
+              <rect x="8" y="70" width="9" height="3" rx="1.5" fill="white" opacity="0.4"/>
+              <circle cx="67" cy="72" r="37" fill="white"/>
+              <circle cx="67" cy="72" r="37" fill="none" stroke="url(#rg1)" stroke-width="10"/>
+              <circle cx="67" cy="72" r="30" fill="#0A1E5E"/>
+              <text x="67" y="68" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="20" font-weight="900" fill="white">78</text>
+              <rect x="63" y="72" width="8" height="20" rx="2.5" fill="white"/>
+              <rect x="57" y="78" width="20" height="8" rx="2.5" fill="white"/>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size:15px;font-weight:800;line-height:1.1">
+              <span style="color:white">MedShield </span><span style="color:#00C853">Score</span><sup style="color:white;font-size:9px">™</sup>
+            </div>
+            <div style="font-size:9px;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase;font-weight:500;margin-top:1px">Predict · Prevent · Protect</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="user-chip" id="userChip">
+            <div class="user-chip-avatar">🩺</div>
+            <span class="user-chip-name" id="userChipName">Dr.</span>
+          </div>
+          <button class="icon-btn" onclick="doLogout()" title="Logout">🚪</button>
+        </div>
+      </div>
+      <div class="patient-tabs" id="patientTabs">
+        <button class="patient-tab active" onclick="loadPatient(0)">فاطمة</button>
+        <button class="patient-tab" onclick="loadPatient(1)">داود</button>
+        <button class="patient-tab" onclick="loadPatient(2)">عائشة</button>
+        <button class="patient-tab" onclick="loadPatient(3)">عبدالرحمن</button>
+      </div>
+    </div>
+
+    <!-- Screens -->
+    <div class="screen active" id="screen-dashboard"><div class="screen-inner" id="dashContent"></div></div>
+    <div class="screen" id="screen-medications"><div class="screen-inner" id="medContent"></div></div>
+    <div class="screen" id="screen-trends"><div class="screen-inner" id="trendsContent"></div></div>
+    <div class="screen" id="screen-profile"><div class="screen-inner" id="profileContent"></div></div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="showScreen('dashboard',this)"><div class="nav-icon">🏠</div><div class="nav-lbl">Dashboard</div></div>
+      <div class="nav-item" onclick="showScreen('medications',this)"><div class="nav-icon">💊</div><div class="nav-lbl">Medications</div></div>
+      <div class="nav-item" onclick="showScreen('trends',this)"><div class="nav-icon">📈</div><div class="nav-lbl">Trends</div></div>
+      <div class="nav-item" onclick="showScreen('profile',this)"><div class="nav-icon">👤</div><div class="nav-lbl">Profile</div></div>
+    </div>
+  </div>
+
+</div><!-- end phone-shell -->
+
+<script>
+/* ═══════════ DATA ═══════════ */
+const patients=[
+  {
+    id:"PT-2841",name:"فاطمة",age:68,gender:"Female",score:92,adherence:96,
+    bloodType:"A+",weight:"68 kg",height:"162 cm",
+    conditions:["Type 2 Diabetes","Hypertension","Hyperlipidemia"],allergies:["Penicillin"],
+    doctor:{name:"Dr. Sara Al-Zahrani",spec:"Internal Medicine",emoji:"👩‍⚕️"},
+    scoreHistory:[{d:"Jan 2026",v:88,c:"+4"},{d:"Feb 2026",v:92,c:"+4"},{d:"Mar 2026",v:92,c:"0"}],
+    weekAdh:[100,100,90,100,100,85,100],trendScores:[78,82,85,88,90,92],trendMonths:["Oct","Nov","Dec","Jan","Feb","Mar"],
+    medications:[
+      {name:"Lisinopril",dose:"10mg",freq:"Once daily",icon:"💊",flag:"ok",cls:"ACE Inhibitor",purpose:"Blood Pressure",refill:"Mar 10",ints:[]},
+      {name:"Atorvastatin",dose:"20mg",freq:"Nightly",icon:"🔵",flag:"ok",cls:"Statin",purpose:"Cholesterol",refill:"Mar 15",ints:[]},
+      {name:"Metformin",dose:"500mg",freq:"Twice daily",icon:"💊",flag:"ok",cls:"Biguanide",purpose:"Blood Sugar",refill:"Mar 20",ints:[]},
+    ],
+    riskFactors:[{text:"All medications within therapeutic range",color:"#00C853"},{text:"No known drug-drug interactions detected",color:"#00C853"},{text:"Adherence consistently above 90%",color:"#00C853"}],
+    alerts:[{type:"pharmacist",icon:"✅",title:"All Clear",body:"No interventions required. Scheduled 90-day review on Apr 15, 2026."}]
+  },
+  {
+    id:"PT-1047",name:"داود",age:74,gender:"Male",score:71,adherence:78,
+    bloodType:"B+",weight:"82 kg",height:"175 cm",
+    conditions:["Atrial Fibrillation","Heart Failure","Hypertension"],allergies:["Sulfa Drugs","Ibuprofen"],
+    doctor:{name:"Dr. Khalid Al-Otaibi",spec:"Cardiology",emoji:"👨‍⚕️"},
+    scoreHistory:[{d:"Jan 2026",v:80,c:"-2"},{d:"Feb 2026",v:75,c:"-5"},{d:"Mar 2026",v:71,c:"-4"}],
+    weekAdh:[80,60,90,70,80,75,90],trendScores:[88,85,82,80,75,71],trendMonths:["Oct","Nov","Dec","Jan","Feb","Mar"],
+    medications:[
+      {name:"Warfarin",dose:"5mg",freq:"Daily",icon:"🔴",flag:"warn",cls:"Anticoagulant",purpose:"Clot Prevention",refill:"Mar 5",ints:["Amiodarone","Aspirin"]},
+      {name:"Aspirin",dose:"81mg",freq:"Daily",icon:"💊",flag:"warn",cls:"Antiplatelet",purpose:"Clot Prevention",refill:"Mar 18",ints:["Warfarin"]},
+      {name:"Amiodarone",dose:"200mg",freq:"Twice daily",icon:"🟡",flag:"warn",cls:"Antiarrhythmic",purpose:"Heart Rhythm",refill:"Mar 12",ints:["Warfarin"]},
+      {name:"Metoprolol",dose:"50mg",freq:"Twice daily",icon:"💊",flag:"ok",cls:"Beta Blocker",purpose:"Heart Rate",refill:"Mar 25",ints:[]},
+    ],
+    riskFactors:[{text:"Warfarin + Amiodarone increases bleeding risk",color:"#FFD600"},{text:"INR subtherapeutic on 2 recent labs",color:"#FFD600"},{text:"Adherence gap: 3 missed doses/week",color:"#FF6D00"}],
+    alerts:[{type:"interaction",icon:"⚠️",title:"Drug Interaction Detected",body:"Warfarin + Amiodarone: CYP2C9 inhibition elevates warfarin exposure. Bi-weekly INR monitoring recommended."},{type:"pharmacist",icon:"👨‍⚕️",title:"Pharmacist Review Scheduled",body:"Moderate risk alert triggered. Telehealth consult scheduled for Feb 28, 2026."}]
+  },
+  {
+    id:"PT-3319",name:"عائشة",age:55,gender:"Female",score:52,adherence:61,
+    bloodType:"O-",weight:"71 kg",height:"158 cm",
+    conditions:["Coronary Artery Disease","Depression","Chronic Pain"],allergies:["Latex","Codeine"],
+    doctor:{name:"Dr. Layla Al-Rashidi",spec:"Clinical Pharmacology",emoji:"👩‍⚕️"},
+    scoreHistory:[{d:"Jan 2026",v:65,c:"-5"},{d:"Feb 2026",v:58,c:"-7"},{d:"Mar 2026",v:52,c:"-6"}],
+    weekAdh:[70,40,60,80,50,60,65],trendScores:[80,75,68,65,58,52],trendMonths:["Oct","Nov","Dec","Jan","Feb","Mar"],
+    medications:[
+      {name:"Clopidogrel",dose:"75mg",freq:"Daily",icon:"🔴",flag:"danger",cls:"Antiplatelet",purpose:"Heart Protection",refill:"Mar 8",ints:["Omeprazole"]},
+      {name:"Omeprazole",dose:"20mg",freq:"Daily",icon:"🟠",flag:"danger",cls:"PPI",purpose:"Stomach Protection",refill:"Mar 8",ints:["Clopidogrel"]},
+      {name:"Sertraline",dose:"100mg",freq:"Daily",icon:"🟡",flag:"warn",cls:"SSRI",purpose:"Depression",refill:"Mar 22",ints:["Tramadol"]},
+      {name:"Tramadol",dose:"50mg",freq:"PRN",icon:"🔴",flag:"danger",cls:"Opioid Analgesic",purpose:"Pain Relief",refill:"Mar 1",ints:["Sertraline"]},
+    ],
+    riskFactors:[{text:"Clopidogrel + Omeprazole: reduced antiplatelet effect",color:"#FF6D00"},{text:"Sertraline + Tramadol: serotonin syndrome risk",color:"#FF6D00"},{text:"Adherence critically low — non-compliance pattern",color:"#D50000"}],
+    alerts:[{type:"critical-alert",icon:"🚨",title:"High Risk: Serotonin Syndrome",body:"Sertraline + Tramadol may precipitate serotonin syndrome. Immediate prescriber notification recommended."},{type:"interaction",icon:"⚠️",title:"Reduced Efficacy Warning",body:"Omeprazole inhibits CYP2C19 activation of Clopidogrel. Consider switching PPI or alternative antiplatelet."},{type:"pharmacist",icon:"👨‍⚕️",title:"Pharmacist Intervention Initiated",body:"High-risk flag raised. Adherence coaching and prescriber alert sent — follow-up Feb 26, 2026."}]
+  },
+  {
+    id:"PT-0088",name:"عبدالرحمن",age:82,gender:"Male",score:24,adherence:43,
+    bloodType:"AB+",weight:"74 kg",height:"170 cm",
+    conditions:["Heart Failure","Chronic Kidney Disease","Schizophrenia","Bacterial Infection"],allergies:["Aspirin","Contrast Dye","Morphine"],
+    doctor:{name:"Dr. Ahmed Al-Ghamdi",spec:"Geriatric Medicine",emoji:"👨‍⚕️"},
+    scoreHistory:[{d:"Jan 2026",v:55,c:"-10"},{d:"Feb 2026",v:38,c:"-17"},{d:"Mar 2026",v:24,c:"-14"}],
+    weekAdh:[50,30,60,40,45,35,45],trendScores:[78,68,60,55,38,24],trendMonths:["Oct","Nov","Dec","Jan","Feb","Mar"],
+    medications:[
+      {name:"Digoxin",dose:"0.25mg",freq:"Daily",icon:"🔴",flag:"critical",cls:"Cardiac Glycoside",purpose:"Heart Failure",refill:"OVERDUE",ints:["Furosemide","Clarithromycin"]},
+      {name:"Furosemide",dose:"40mg",freq:"Daily",icon:"🔴",flag:"critical",cls:"Loop Diuretic",purpose:"Fluid Removal",refill:"Mar 3",ints:["Digoxin"]},
+      {name:"Clarithromycin",dose:"500mg",freq:"Twice daily",icon:"🔴",flag:"critical",cls:"Antibiotic",purpose:"Infection",refill:"Mar 6",ints:["Digoxin","Haloperidol"]},
+      {name:"Haloperidol",dose:"2mg",freq:"TID",icon:"🟠",flag:"danger",cls:"Antipsychotic",purpose:"Schizophrenia",refill:"Mar 14",ints:["Clarithromycin"]},
+      {name:"Spironolactone",dose:"25mg",freq:"Daily",icon:"🟡",flag:"warn",cls:"Potassium-sparing",purpose:"Heart Failure",refill:"Mar 20",ints:[]},
+    ],
+    riskFactors:[{text:"Digoxin toxicity: serum level 2.4 ng/mL (HIGH)",color:"#D50000"},{text:"Clarithromycin inhibits digoxin renal clearance",color:"#D50000"},{text:"Furosemide hypokalemia amplifies digoxin toxicity",color:"#D50000"},{text:"QT prolongation: Haloperidol + Clarithromycin",color:"#D50000"}],
+    alerts:[{type:"critical-alert",icon:"🚨",title:"CRITICAL: Digoxin Toxicity",body:"Serum digoxin 2.4 ng/mL (therapeutic 0.5–0.9). Triple interaction with Clarithromycin + Furosemide. Hospitalization may be required."},{type:"critical-alert",icon:"🚨",title:"CRITICAL: QT Prolongation",body:"Haloperidol + Clarithromycin significantly prolongs QTc. Cardiac monitoring urgent. ECG ordered."},{type:"pharmacist",icon:"🏥",title:"Emergency Pharmacist Intervention",body:"Critical score. Hospital pharmacist team alerted. Prescriber contacted. Medication review in-progress — STAT."}]
+  }
+];
+
+/* Demo users */
+const USERS={
+  "doctor@hospital.com":   {pass:"1234",name:"Dr. Ahmad",role:"physician",icon:"🩺"},
+  "pharmacy@hospital.com": {pass:"1234",name:"Sara Al-Ghamdi",role:"pharmacist",icon:"💊"},
+  "nurse@hospital.com":    {pass:"1234",name:"Nurse Layla",role:"nurse",icon:"🏥"},
+  "admin@hospital.com":    {pass:"1234",name:"Admin",role:"admin",icon:"📋"},
+};
+
+let curIdx=0, selectedRole='physician';
+
+/* ═══════════ LOGIN ═══════════ */
+function selectRole(el,role){
+  document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected'); selectedRole=role;
+}
+function togglePass(){
+  const p=document.getElementById('passInput');
+  p.type=p.type==='password'?'text':'password';
+}
+function doLogin(){
+  const email=document.getElementById('emailInput').value.trim();
+  const pass=document.getElementById('passInput').value.trim();
+  const err=document.getElementById('formError');
+  const btn=document.getElementById('loginBtn');
+
+  // Show loading
+  btn.textContent='Signing in…'; btn.classList.add('loading');
+
+  setTimeout(()=>{
+    btn.textContent='Sign In to MedShield'; btn.classList.remove('loading');
+
+    // Accept any of the demo users OR any input (demo mode)
+    const user=USERS[email]||(email?{name:email.split('@')[0]||'User',role:selectedRole,icon:'🩺'}:null);
+    if(!email){err.style.display='block';return;}
+    err.style.display='none';
+
+    // Update header chip
+    document.getElementById('userChipName').textContent=user.name.split(' ')[0];
+    document.getElementById('userChip').querySelector('.user-chip-avatar').textContent=user.icon;
+
+    // Hide login, show app
+    document.getElementById('loginPage').classList.add('hidden');
+    const app=document.getElementById('mainApp');
+    app.style.display='flex'; app.style.flexDirection='column'; app.style.flex='1';
+    loadPatient(0);
+  },1200);
+}
+function doLogout(){
+  document.getElementById('loginPage').classList.remove('hidden');
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('emailInput').value='';
+  document.getElementById('passInput').value='';
+  document.getElementById('formError').style.display='none';
+}
+
+/* ═══════════ HELPERS ═══════════ */
+function risk(s){
+  if(s>=80)return{color:'#00C853',bg:'#E8F5E9',label:'Low Risk'};
+  if(s>=60)return{color:'#FFD600',bg:'#FFF9C4',label:'Moderate Risk'};
+  if(s>=40)return{color:'#FF6D00',bg:'#FFF3E0',label:'High Risk'};
+  return{color:'#D50000',bg:'#FFEBEE',label:'Critical Risk'};
+}
+const fCls=f=>({ok:'flag-ok',warn:'flag-warn',danger:'flag-danger',critical:'flag-critical'}[f]||'flag-ok');
+const fLbl=f=>({ok:'Safe',warn:'Monitor',danger:'Caution',critical:'Critical'}[f]||'Safe');
+const mBg=f=>({ok:'#E8F5E9',warn:'#FFF8E1',danger:'#FFF3E0',critical:'#FFEBEE'}[f]||'#F0F4F8');
+
+/* ═══════════ NAV ═══════════ */
+function showScreen(name,el){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active'); el.classList.add('active');
+  document.getElementById('patientTabs').style.display=name==='dashboard'?'flex':'none';
+  if(name==='medications')renderMeds();
+  if(name==='trends')renderTrends();
+  if(name==='profile')renderProfile();
+}
+
+/* ═══════════ DASHBOARD ═══════════ */
+function loadPatient(idx){
+  curIdx=idx;
+  document.querySelectorAll('.patient-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  const p=patients[idx],r=risk(p.score);
+  const mH=p.medications.map(m=>`<div class="med-card anim"><div class="med-icon" style="background:${mBg(m.flag)}">${m.icon}</div><div class="med-info"><div class="med-name">${m.name}</div><div class="med-dose">${m.dose} · ${m.freq}</div></div><span class="med-flag ${fCls(m.flag)}">${fLbl(m.flag)}</span></div>`).join('');
+  const rfH=p.riskFactors.map(rf=>`<div class="risk-factor anim"><div class="rf-dot" style="background:${rf.color}"></div><div class="rf-text">${rf.text}</div></div>`).join('');
+  const alH=p.alerts.map(a=>`<div class="alert-card ${a.type} anim"><div class="alert-icon">${a.icon}</div><div><div class="alert-title">${a.title}</div><div class="alert-body">${a.body}</div></div></div>`).join('');
+  document.getElementById('dashContent').innerHTML=`
+    <div class="score-card anim" style="--sc:${r.color};--sc-bg:${r.bg}">
+      <div class="score-header"><div class="patient-info"><h2>${p.name}</h2><p>ID: ${p.id} · Age ${p.age}</p></div><span class="risk-badge">${r.label}</span></div>
+      <div class="score-circle-wrap">
+        <div style="position:relative;width:170px;height:170px">
+          <svg viewBox="0 0 170 170" width="170" height="170">
+            <defs><linearGradient id="gG" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#00C853"/><stop offset="33%" stop-color="#FFD600"/>
+              <stop offset="66%" stop-color="#FF6D00"/><stop offset="100%" stop-color="#D50000"/>
+            </linearGradient></defs>
+            <circle cx="85" cy="85" r="72" fill="none" stroke="#E8EDF2" stroke-width="12"/>
+            <circle cx="85" cy="85" r="72" fill="none" stroke="url(#gG)" stroke-width="12" stroke-dasharray="339 113" transform="rotate(-210 85 85)" opacity="0.2"/>
+            <circle cx="85" cy="85" r="72" fill="none" stroke="url(#gG)" stroke-width="13" stroke-linecap="round"
+              stroke-dasharray="${Math.round(p.score/100*339)} 452" transform="rotate(-210 85 85)" style="filter:drop-shadow(0 0 5px ${r.color})"/>
+            <circle cx="85" cy="85" r="54" fill="#0A1E4A"/>
+            <text x="85" y="78" text-anchor="middle" font-family="Space Mono,monospace" font-size="36" font-weight="700" fill="${r.color}">${p.score}</text>
+            <rect x="80" y="86" width="10" height="22" rx="3" fill="white" opacity="0.9"/>
+            <rect x="73" y="93" width="24" height="9" rx="3" fill="white" opacity="0.9"/>
+          </svg>
+        </div>
+        <div style="margin-top:6px;font-size:12px;color:${r.color};font-weight:700;letter-spacing:1px;text-transform:uppercase">${r.label}</div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-chip"><div class="val" style="color:${r.color}">${p.adherence}%</div><div class="lbl">Adherence</div></div>
+        <div class="stat-chip"><div class="val">${p.medications.length}</div><div class="lbl">Medications</div></div>
+        <div class="stat-chip"><div class="val">${p.alerts.length}</div><div class="lbl">Alerts</div></div>
+      </div>
+      <div style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:12px;color:#4A5568;font-weight:600">Adherence Rate</span>
+          <span style="font-size:12px;font-weight:700;color:${r.color}">${p.adherence}%</span>
+        </div>
+        <div class="adh-track"><div class="adh-fill" style="width:${p.adherence}%;background:${r.color}"></div></div>
+      </div>
+    </div>
+    <div class="section-title">Current Medications</div>${mH}
+    <div class="section-title" style="margin-top:8px">Clinical Risk Factors</div>${rfH}
+    <div class="section-title" style="margin-top:8px">Alerts & Interventions</div>${alH}`;
+}
+
+/* ═══════════ MEDICATIONS ═══════════ */
+function renderMeds(){
+  const p=patients[curIdx];
+  const sN=p.medications.filter(m=>m.flag==='ok').length;
+  const mH=p.medications.map(m=>{
+    const iH=m.ints.length?m.ints.map(i=>`<span class="int-tag">⚠️ Interacts with ${i}</span>`).join(''):`<span class="safe-tag">✓ No interactions</span>`;
+    return `<div class="med-full-card anim"><div class="med-full-top"><div class="med-full-icon" style="background:${mBg(m.flag)}">${m.icon}</div><div style="flex:1"><div class="med-full-name">${m.name} <span style="font-size:11px;color:#888;font-weight:400">${m.dose}</span></div><div class="med-full-class">${m.cls}</div></div><span class="med-flag ${fCls(m.flag)}">${fLbl(m.flag)}</span></div><div class="detail-row"><div class="detail-chip"><strong>${m.freq}</strong>Frequency</div><div class="detail-chip"><strong>${m.purpose}</strong>Purpose</div><div class="detail-chip"><strong style="color:${m.refill==='OVERDUE'?'#D50000':'var(--text)'}">${m.refill}</strong>Refill</div></div><div>${iH}</div></div>`;
+  }).join('');
+  document.getElementById('medContent').innerHTML=`
+    <div class="screen-hero anim" style="background:linear-gradient(135deg,#1565C0,#0D47A1)">
+      <h2>💊 Medication List</h2><p>${patients[curIdx].name} · ${p.medications.length} Active Medications</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hv">${sN}</div><div class="hl">Safe</div></div>
+        <div class="hero-stat"><div class="hv">${p.medications.length-sN}</div><div class="hl">Flagged</div></div>
+        <div class="hero-stat"><div class="hv">${p.medications.reduce((a,m)=>a+m.ints.length,0)}</div><div class="hl">Interactions</div></div>
+      </div>
+    </div>
+    <div class="section-title">Medication Details</div>${mH}`;
+}
+
+/* ═══════════ TRENDS ═══════════ */
+function renderTrends(){
+  const p=patients[curIdx],r=risk(p.score);
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const bH=p.weekAdh.map((v,i)=>{
+    const h=Math.round((v/100)*80),c=v>=90?'#00C853':v>=70?'#FFD600':v>=50?'#FF6D00':'#D50000';
+    return `<div class="bar-col"><div class="bar-val" style="color:${c}">${v}%</div><div class="bar-body" style="height:${h}px;background:${c}"></div><div class="bar-lbl">${days[i]}</div></div>`;
+  }).join('');
+  const sc=p.trendScores,mn=Math.min(...sc)-8,mx=Math.max(...sc)+8,W=320,H=85;
+  const pts=sc.map((s,i)=>({x:20+(i/(sc.length-1))*(W-40),y:H-14-((s-mn)/(mx-mn))*(H-28),s}));
+  const line=pts.map(pt=>`${pt.x},${pt.y}`).join(' ');
+  const area=`${pts[0].x},${H-10} `+pts.map(pt=>`${pt.x},${pt.y}`).join(' ')+` ${pts[pts.length-1].x},${H-10}`;
+  const dots=pts.map(pt=>`<circle cx="${pt.x}" cy="${pt.y}" r="4" fill="${r.color}" stroke="white" stroke-width="2"/><text x="${pt.x}" y="${pt.y-8}" text-anchor="middle" font-size="9" fill="${r.color}" font-weight="700">${pt.s}</text>`).join('');
+  const lbls=pts.map((pt,i)=>`<text x="${pt.x}" y="${H}" text-anchor="middle" font-size="9" fill="#999">${p.trendMonths[i]}</text>`).join('');
+  const diff=p.score-p.trendScores[p.trendScores.length-2];
+  const dStr=diff>=0?`+${diff}`:`${diff}`,dClr=diff>=0?'#00C853':'#D50000';
+  const shH=p.scoreHistory.map(h=>{const hr=risk(h.v);const cc=h.c.startsWith('+')?'#00C853':h.c==='0'?'#888':'#D50000';return `<div class="sh-row"><div class="sh-date">${h.d}</div><div style="flex:1;margin:0 12px"><div style="height:6px;background:#F0F4F8;border-radius:99px;overflow:hidden"><div style="width:${h.v}%;height:100%;background:${hr.color};border-radius:99px"></div></div></div><div class="sh-val" style="color:${hr.color}">${h.v}</div><div class="sh-chg" style="color:${cc};margin-left:8px">${h.c}</div></div>`;}).join('');
+  document.getElementById('trendsContent').innerHTML=`
+    <div class="screen-hero anim" style="background:linear-gradient(135deg,#00796B,#00A86B)"><h2>📈 Health Trends</h2><p>${p.name} · Last 6 Months Overview</p></div>
+    <div class="trend-stat-row">
+      <div class="trend-stat anim"><div class="ts-val" style="color:${r.color}">${p.score}</div><div class="ts-lbl">Safety Score</div><div class="ts-chg" style="color:${dClr}">${dStr} this month</div></div>
+      <div class="trend-stat anim"><div class="ts-val" style="color:${p.adherence>=80?'#00C853':p.adherence>=60?'#FFD600':'#FF6D00'}">${p.adherence}%</div><div class="ts-lbl">Adherence</div><div class="ts-chg" style="color:#4A5568">This week avg</div></div>
+    </div>
+    <div class="chart-card anim"><div class="chart-title">Safety Score Trend</div>
+      <svg width="100%" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <defs><linearGradient id="aGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${r.color}" stop-opacity="0.25"/><stop offset="100%" stop-color="${r.color}" stop-opacity="0"/></linearGradient></defs>
+        <polygon points="${area}" fill="url(#aGrad)"/>
+        <polyline points="${line}" fill="none" stroke="${r.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        ${dots}${lbls}
+      </svg>
+    </div>
+    <div class="chart-card anim"><div class="chart-title">Weekly Adherence</div><div class="bar-row">${bH}</div></div>
+    <div class="chart-card anim"><div class="chart-title">Score History</div>${shH}</div>`;
+}
+
+/* ═══════════ PROFILE ═══════════ */
+function renderProfile(){
+  const p=patients[curIdx],r=risk(p.score);
+  const cH=p.conditions.map(c=>`<span class="cond-tag">${c}</span>`).join('');
+  const aH=p.allergies.map(a=>`<span class="allergy-tag">⚠ ${a}</span>`).join('');
+  const shH=p.scoreHistory.map(h=>{const hr=risk(h.v);const cc=h.c.startsWith('+')?'#00C853':h.c==='0'?'#888':'#D50000';return `<div class="sh-row"><div class="sh-date">${h.d}</div><span class="risk-badge" style="background:${hr.bg};color:${hr.color};font-size:10px">${hr.label}</span><div class="sh-val" style="color:${hr.color};margin-left:8px">${h.v}</div><div class="sh-chg" style="color:${cc};margin-left:6px">${h.c}</div></div>`;}).join('');
+  document.getElementById('profileContent').innerHTML=`
+    <div class="profile-header anim"><div class="profile-avatar">👤</div><div style="flex:1"><div class="p-name">${p.name}</div><div class="p-id">ID: ${p.id}</div><div class="p-badges"><span class="p-badge">${p.gender}</span><span class="p-badge">Age ${p.age}</span><span class="p-badge" style="background:${r.color};border-color:${r.color}">${r.label}</span></div></div></div>
+    <div class="info-card anim"><div class="info-title">Patient Information</div>
+      <div class="info-row"><span class="info-lbl">Blood Type</span><span class="info-val">${p.bloodType}</span></div>
+      <div class="info-row"><span class="info-lbl">Weight</span><span class="info-val">${p.weight}</span></div>
+      <div class="info-row"><span class="info-lbl">Height</span><span class="info-val">${p.height}</span></div>
+      <div class="info-row"><span class="info-lbl">Active Medications</span><span class="info-val">${p.medications.length}</span></div>
+      <div class="info-row"><span class="info-lbl">Safety Score</span><span class="info-val" style="color:${r.color};font-family:'Space Mono',monospace">${p.score} / 100</span></div>
+      <div class="info-row"><span class="info-lbl">Adherence Rate</span><span class="info-val">${p.adherence}%</span></div>
+    </div>
+    <div class="info-card anim"><div class="info-title">Medical Conditions</div><div>${cH}</div></div>
+    <div class="info-card anim"><div class="info-title">Known Allergies</div><div>${aH}</div></div>
+    <div class="section-title">Care Team</div>
+    <div class="doctor-card anim"><div class="doctor-avatar">${p.doctor.emoji}</div><div><div class="doctor-name">${p.doctor.name}</div><div class="doctor-spec">${p.doctor.spec}</div></div><button class="contact-btn">Contact</button></div>
+    <div class="info-card anim"><div class="info-title">Score History</div>${shH}</div>`;
+}
+</script>
+</body>
+</html>
